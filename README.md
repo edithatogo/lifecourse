@@ -33,7 +33,7 @@ The project is organized into a modular Python package to enhance maintainabilit
 ```
 lifecourse/
 ├── src/
-│   └── lifecourseid/
+│   └── lifecourse/
 │       ├── __init__.py
 │       ├── cli.py
 │       ├── main.py
@@ -65,23 +65,23 @@ lifecourse/
 
 ### Module Breakdown:
 
--   **`src/lifecourseid/model/parameters.py`**: Defines all global constants, fixed parameters, and the statistical distributions for uncertain parameters used in the microsimulation. It also includes helper functions for parameter sampling.
--   **`src/lifecourseid/model/cohort.py`**: Contains functions responsible for generating the initial synthetic population cohort based on demographic distributions and other baseline characteristics.
--   **`src/lifecourseid/model/population_system.py`**: Implements the core logic of the microsimulation. This class manages the population state and defines the annual step-by-step processes, including mortality, fertility, diagnosis, and the calculation of costs and QALYs for each individual.
--   **`src/lifecourseid/analysis/run_helpers.py`**: Provides high-level functions (`run_sim` and `run_scenario`) to orchestrate the execution of the microsimulation model for different analytical purposes (e.g., single runs, scenario comparisons, data collection for detailed outputs).
--   **`src/lifecourseid/analysis/plotting.py`**: Contains functions for generating various plots and visualizations for economic evaluation and sensitivity analysis.
--   **`src/lifecourseid/analysis/advanced_analysis.py`**: Implements advanced analytical methods including calibration, structural uncertainty analysis, and equity analysis.
--   **`src/lifecourseid/cli.py`**: Command-line interface for running individual scenarios with various options.
--   **`src/lifecourseid/main.py`**: The primary entry point for the full simulation and analysis workflow, orchestrating the entire analysis pipeline.
--   **`src/lifecourseid/data_loader.py`**: Utilities for loading and processing external data files and scenario configurations.
+-   **`src/lifecourse/model/parameters.py`**: Defines all global constants, fixed parameters, and the statistical distributions for uncertain parameters used in the microsimulation. It also includes helper functions for parameter sampling.
+-   **`src/lifecourse/model/cohort.py`**: Contains functions responsible for generating the initial synthetic population cohort based on demographic distributions and other baseline characteristics.
+-   **`src/lifecourse/model/population_system.py`**: Implements the core logic of the microsimulation. This class manages the population state and defines the annual step-by-step processes, including mortality, fertility, diagnosis, and the calculation of costs and QALYs for each individual.
+-   **`src/lifecourse/analysis/run_helpers.py`**: Provides high-level functions (`run_sim` and `run_scenario`) to orchestrate the execution of the microsimulation model for different analytical purposes (e.g., single runs, scenario comparisons, data collection for detailed outputs).
+-   **`src/lifecourse/analysis/plotting.py`**: Contains functions for generating various plots and visualizations for economic evaluation and sensitivity analysis.
+-   **`src/lifecourse/analysis/advanced_analysis.py`**: Implements advanced analytical methods including calibration, structural uncertainty analysis, and equity analysis.
+-   **`src/lifecourse/cli.py`**: Command-line interface for running individual scenarios with various options.
+-   **`src/lifecourse/main.py`**: The primary entry point for the full simulation and analysis workflow, orchestrating the entire analysis pipeline.
+-   **`src/lifecourse/data_loader.py`**: Utilities for loading and processing external data files and scenario configurations.
 -   **`config/`**: Contains configuration files and loaders for simulation settings and scenario definitions.
 
 ## Installation
 
-You can install the `lifecourseid` package using pip:
+Install the checked-out repository with Python 3.15.1:
 
 ```bash
-pip install lifecourseid
+python -m pip install .
 ```
 
 ## Usage
@@ -115,13 +115,13 @@ lifecourse-cli base --pop-size 100 --debug
 ```
 
 ```bash
-python -m lifecourseid.main --config_name MINIMAL_TEST_CONFIG
+python -m lifecourse.main --config_name MINIMAL_TEST_CONFIG
 ```
 
 Or with a custom YAML file:
 
 ```bash
-python -m lifecourseid.main --config_file path/to/your_config.yaml
+python -m lifecourse.main --config_file path/to/your_config.yaml
 ```
 
 ### Command Line Interface (CLI) for Scenarios
@@ -129,7 +129,7 @@ python -m lifecourseid.main --config_file path/to/your_config.yaml
 You can also run a specific scenario using the lightweight CLI:
 
 ```bash
-python -m lifecourseid.cli base --pop-size 100
+python -m lifecourse.cli base --pop-size 100
 ```
 
 This reads `config/scenarios.yaml` and prints the incremental cost, QALY, and ICER for the chosen scenario.
@@ -152,6 +152,36 @@ pytest
 If any required packages are missing, `pytest` will raise `ImportError`
 messages during test collection.
 
+### Testing with the CI Python version
+
+The package supports Python 3.15, and CI uses Python 3.15.1. Install that
+interpreter before running tox:
+
+```bash
+python -m pip install tox
+tox                    # Python 3.15.1 tests and lint checks
+tox -e py315           # Tests only
+tox -e lint            # Formatting and lint checks
+tox -e coverage        # Tests with coverage reports
+tox -e py315 -- -m "not slow"  # Exclude the marked performance test
+```
+
+Tox fails if the required interpreter is unavailable. It installs the package
+and the dependencies from `requirements.txt` in isolated environments.
+GitHub Actions runs the test suite through `.github/workflows/ci.yml`.
+
+### Debugging QALY calculations
+
+Install the current package before running the relocated diagnostic utility:
+
+```bash
+python -m pip install -e .
+python scripts/debug_qaly.py
+```
+
+The former `run_tests.py` is retained in `archive/` as a historical reference.
+Use `pytest` or tox for the maintained test suite.
+
 ### Scenario Overrides
 
 Values in `config/scenarios.yaml` modify the base parameters. Numeric overrides
@@ -170,16 +200,6 @@ scenarios:
     yield_wgs: 0.70       # absolute override for the parameter
 ```
 You can also define a `scenario_grid` section to automatically generate combinations of parameter values. Each combination forms a scenario named using the parameter names and values.
-
-### Running Tests
-
-After installing the requirements you can run the full test suite with `pytest`:
-
-```bash
-pytest -q
-```
-
-All tests are also executed automatically via the GitHub Actions workflow defined in `.github/workflows/ci.yml`.
 
 ## Roadmap
 

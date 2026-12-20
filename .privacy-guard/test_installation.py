@@ -106,11 +106,15 @@ class InstallationTests(unittest.TestCase):
             original.write_text("#!/bin/sh\nprintf legacy >> .git/chain-observed\n")
             original.chmod(0o755)
             original_bytes = original.read_bytes()
-            installed = subprocess.run(command, cwd=root, capture_output=True)
+            installed = subprocess.run(
+                command, cwd=root, capture_output=True, check=False
+            )
             self.assertEqual(0, installed.returncode)
             retained = hooks / "pre-commit.privacy-previous"
             self.assertEqual(predecessor, retained.read_bytes())
-            result = subprocess.run([str(hook)], cwd=root, capture_output=True)
+            result = subprocess.run(
+                [str(hook)], cwd=root, capture_output=True, check=False
+            )
             self.assertEqual(0, result.returncode)
             self.assertEqual(
                 "frameworklegacy", (root / ".git/chain-observed").read_text()
@@ -119,7 +123,10 @@ class InstallationTests(unittest.TestCase):
 
             # Both refresh and migration from the previous receipt retain the chain.
             self.assertEqual(
-                0, subprocess.run(command, cwd=root, capture_output=True).returncode
+                0,
+                subprocess.run(
+                    command, cwd=root, capture_output=True, check=False
+                ).returncode,
             )
             receipt_file = root / ".git/privacy-hooks-v1/installation.json"
             receipt = json.loads(receipt_file.read_text())
@@ -131,7 +138,10 @@ class InstallationTests(unittest.TestCase):
             receipt_file.write_text(json.dumps(receipt))
             retained.unlink()
             self.assertEqual(
-                0, subprocess.run(command, cwd=root, capture_output=True).returncode
+                0,
+                subprocess.run(
+                    command, cwd=root, capture_output=True, check=False
+                ).returncode,
             )
             self.assertEqual(predecessor, retained.read_bytes())
             self.assertEqual(original_bytes, original.read_bytes())
@@ -139,7 +149,9 @@ class InstallationTests(unittest.TestCase):
             original.write_text(
                 "#!/bin/sh\necho synthetic-private-diagnostic\nexit 9\n"
             )
-            result = subprocess.run([str(hook)], cwd=root, capture_output=True)
+            result = subprocess.run(
+                [str(hook)], cwd=root, capture_output=True, check=False
+            )
             self.assertNotEqual(0, result.returncode)
             self.assertNotIn(
                 b"synthetic-private-diagnostic", result.stdout + result.stderr
@@ -148,54 +160,60 @@ class InstallationTests(unittest.TestCase):
     def test_refuses_unowned_and_changed_retained_paths(self):
         for location in ("alias", "backup"):
             for linked in (False, True):
-                with self.subTest(location=location, linked=linked):
-                    with tempfile.TemporaryDirectory() as folder:
-                        root = Path(folder).resolve()
-                        command = self.fixture_command(root)
-                        hook = root / ".git/hooks/pre-commit"
-                        predecessor = b"#!/bin/sh\nexit 0\n"
-                        hook.write_bytes(predecessor)
-                        hook.chmod(0o755)
-                        bundle = root / ".git/privacy-hooks-v1"
-                        bundle.mkdir()
-                        candidate = (
-                            root / ".git/hooks/pre-commit.privacy-previous"
-                            if location == "alias"
-                            else bundle / "pre-commit.legacy"
-                        )
-                        outside = root / "other-owner"
-                        outside.write_bytes(b"other owner")
-                        if linked:
-                            candidate.symlink_to(outside)
-                        else:
-                            candidate.write_bytes(b"other owner")
-                        refused = subprocess.run(command, cwd=root, capture_output=True)
-                        self.assertNotEqual(0, refused.returncode)
-                        self.assertEqual(predecessor, hook.read_bytes())
-                        self.assertEqual(b"other owner", candidate.read_bytes())
-                        self.assertEqual(linked, candidate.is_symlink())
-                        self.assertFalse((bundle / "installation.json").exists())
+                with (
+                    self.subTest(location=location, linked=linked),
+                    tempfile.TemporaryDirectory() as folder,
+                ):
+                    root = Path(folder).resolve()
+                    command = self.fixture_command(root)
+                    hook = root / ".git/hooks/pre-commit"
+                    predecessor = b"#!/bin/sh\nexit 0\n"
+                    hook.write_bytes(predecessor)
+                    hook.chmod(0o755)
+                    bundle = root / ".git/privacy-hooks-v1"
+                    bundle.mkdir()
+                    candidate = (
+                        root / ".git/hooks/pre-commit.privacy-previous"
+                        if location == "alias"
+                        else bundle / "pre-commit.legacy"
+                    )
+                    outside = root / "other-owner"
+                    outside.write_bytes(b"other owner")
+                    if linked:
+                        candidate.symlink_to(outside)
+                    else:
+                        candidate.write_bytes(b"other owner")
+                    refused = subprocess.run(
+                        command, cwd=root, capture_output=True, check=False
+                    )
+                    self.assertNotEqual(0, refused.returncode)
+                    self.assertEqual(predecessor, hook.read_bytes())
+                    self.assertEqual(b"other owner", candidate.read_bytes())
+                    self.assertEqual(linked, candidate.is_symlink())
+                    self.assertFalse((bundle / "installation.json").exists())
+                    candidate.unlink()
+                    self.assertEqual(
+                        0,
+                        subprocess.run(
+                            command, cwd=root, capture_output=True, check=False
+                        ).returncode,
+                    )
+                    receipt = (bundle / "installation.json").read_bytes()
+                    installed = hook.read_bytes()
+                    if linked:
                         candidate.unlink()
-                        self.assertEqual(
-                            0,
-                            subprocess.run(
-                                command, cwd=root, capture_output=True
-                            ).returncode,
-                        )
-                        receipt = (bundle / "installation.json").read_bytes()
-                        installed = hook.read_bytes()
-                        if linked:
-                            candidate.unlink()
-                            candidate.symlink_to(outside)
-                        else:
-                            candidate.write_bytes(b"other owner")
-                        refused = subprocess.run(command, cwd=root, capture_output=True)
-                        self.assertNotEqual(0, refused.returncode)
-                        self.assertEqual(installed, hook.read_bytes())
-                        self.assertEqual(
-                            receipt, (bundle / "installation.json").read_bytes()
-                        )
-                        self.assertEqual(b"other owner", candidate.read_bytes())
+                        candidate.symlink_to(outside)
+                    else:
+                        candidate.write_bytes(b"other owner")
+                    refused = subprocess.run(
+                        command, cwd=root, capture_output=True, check=False
+                    )
+                    self.assertNotEqual(0, refused.returncode)
+                    self.assertEqual(installed, hook.read_bytes())
+                    self.assertEqual(
+                        receipt, (bundle / "installation.json").read_bytes()
+                    )
+                    self.assertEqual(b"other owner", candidate.read_bytes())
 
     def test_receipt_failure_restores_hooks_modes_and_prior_receipt(self):
         failure = """
@@ -227,6 +245,7 @@ installer.main()
                 [command[0], "-I", "-c", failure, command[-1]],
                 cwd=root,
                 capture_output=True,
+                check=False,
             )
             self.assertNotEqual(0, failed.returncode)
             for event, (data, mode) in before.items():
@@ -238,7 +257,10 @@ installer.main()
             self.assertFalse((bundle / "installation.json").exists())
 
             self.assertEqual(
-                0, subprocess.run(command, cwd=root, capture_output=True).returncode
+                0,
+                subprocess.run(
+                    command, cwd=root, capture_output=True, check=False
+                ).returncode,
             )
             prior = (bundle / "installation.json").read_bytes()
             before = {event: (hooks / event).read_bytes() for event in before}
@@ -248,6 +270,7 @@ installer.main()
                 [command[0], "-I", "-c", failure, command[-1]],
                 cwd=root,
                 capture_output=True,
+                check=False,
             )
             self.assertNotEqual(0, failed.returncode)
             self.assertEqual(prior, (bundle / "installation.json").read_bytes())

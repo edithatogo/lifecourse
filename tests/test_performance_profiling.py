@@ -6,6 +6,7 @@ and memory analysis capabilities.
 """
 
 import time
+from unittest.mock import Mock, call
 
 from config.config_loader import load_config
 from lifecourse.analysis.performance_profiler import (
@@ -133,30 +134,33 @@ class TestScalabilityTester:
         assert tester.profiler is not None
 
     def test_population_scalability_test(self):
-        """Test population scalability testing."""
-        tester = ScalabilityTester()
-
-        # Mock run function for testing
-        def mock_run_func(pop_size, **kwargs):
-            # Simulate time scaling with population size
-            time.sleep(pop_size / 1000.0)  # Small delay based on pop size
-            return (pop_size * 100, pop_size * 0.5)  # Mock cost and QALY results
-
-        # Test with small population sizes
-        pop_sizes = [10, 20]
+        """Aggregate controlled profiler measurements without scheduler timing noise."""
+        run_func = Mock(name="simulation")
+        profiler = Mock(spec=PerformanceProfiler)
+        profiler.profile_simulation_run.side_effect = [
+            {"metrics": PerformanceMetrics(execution_time=0.5, peak_memory_mb=12.0)},
+            {"metrics": PerformanceMetrics(execution_time=1.0, peak_memory_mb=18.0)},
+            {"metrics": PerformanceMetrics(execution_time=4.0, peak_memory_mb=30.0)},
+        ]
+        tester = ScalabilityTester(profiler=profiler)
+        pop_sizes = [10, 20, 40]
+        years = [2020, 2021]
 
         metrics = tester.test_population_scalability(
-            mock_run_func, population_sizes=pop_sizes, years=[2020, 2021]
+            run_func, population_sizes=pop_sizes, years=years, debug=True
         )
 
+        assert profiler.profile_simulation_run.call_args_list == [
+            call(run_func, pop_size=10, years=years, debug=True),
+            call(run_func, pop_size=20, years=years, debug=True),
+            call(run_func, pop_size=40, years=years, debug=True),
+        ]
         assert isinstance(metrics, ScalabilityMetrics)
-        assert len(metrics.population_sizes) == len(pop_sizes)
-        assert len(metrics.execution_times) == len(pop_sizes)
-        assert len(metrics.memory_usages) == len(pop_sizes)
-        assert len(metrics.throughput_rates) == len(pop_sizes)
-
-        # Execution times should generally increase
-        assert metrics.execution_times[1] >= metrics.execution_times[0]
+        assert metrics.population_sizes == pop_sizes
+        assert metrics.execution_times == [0.5, 1.0, 4.0]
+        assert metrics.memory_usages == [12.0, 18.0, 30.0]
+        assert metrics.throughput_rates == [20.0, 20.0, 10.0]
+        assert metrics.scaling_efficiency == 0.75
 
     def test_configuration_scalability_test(self):
         """Test configuration scalability testing."""

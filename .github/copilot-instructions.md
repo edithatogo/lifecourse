@@ -11,12 +11,12 @@ This file contains concise, actionable guidance for AI coding agents working in 
    - Data flow: configuration -> parameter sampling (DISTRIBUTIONS) -> prepare dask params -> PopulationSystemDask instances -> run per-year steps -> aggregate outputs (deterministic & PSA CSVs in `results/`). See `main.py` and `analysis/run_helpers.py` for examples.
 
 2. Developer workflows & common commands
-   - Install deps: `pip install -r requirements.txt` (project requires Python >=3.10, see `pyproject.toml`).
+   - Install deps: `pip install -r requirements.txt` (the package requires Python 3.15; CI and tox use Python 3.15.1, see `pyproject.toml` and `tox.ini`).
    - Run full analysis locally (single-process debug):
      - `python -m lifecourse.main --config_name MINIMAL_TEST_CONFIG --debug`
    - Run a single scenario via CLI (fast, small pop):
      - `python -m lifecourse.cli base --pop-size 100 --debug`
-   - Run tests: `pytest -q` (tests rely on `src` being importable; the test harness already adjusts sys.path in `run_tests.py`).
+   - Run tests: `pytest -q` or `tox -e py315` (`pytest.ini` adds `src` to the import path; `archive/run_tests.py` is historical).
    - Use `--debug` flags to force single-threaded execution and verbose memory prints — helpful for reproducing or diagnosing issues (see `main.py` and `analysis/run_helpers.py`).
 
 3. Project-specific conventions and patterns
@@ -34,7 +34,7 @@ This file contains concise, actionable guidance for AI coding agents working in 
 5. When editing code, prefer small, well-scoped changes
    - Preserve Dask laziness. If you add new aggregation code, mirror existing pattern: collect Dask objects into a list, call `dd.compute(*list)` once, and then process pandas results.
    - If new CLI flags are added, register them in `cli.py` and `main.py` for symmetry and update any code paths that call `load_config` (see `config/config_loader.py`).
-   - Unit tests: follow existing style in `tests/` — there is a mixture of pytest-based tests and custom `run_tests.py` harness that adjusts sys.path; prefer pytest-compatible tests for CI.
+   - Unit tests: follow the pytest-compatible tests in `tests/`. Use `-m "not slow"` to exclude tests with the `slow` marker.
 
 6. Examples & copy-paste snippets
    - Load scenarios and run deterministic scenarios (pattern used in `main.py`):

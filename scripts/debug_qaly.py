@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
 
-import os
-import sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
-
-from lifecourseid.model.parameters import (
+from lifecourse.model.parameters import (
     DISTRIBUTIONS,
     get_mean_params,
     prepare_dask_params,
 )
-from lifecourseid.model.population_system import PopulationSystemDask
+from lifecourse.model.population_system import PopulationSystemDask
 
 
 def debug_qaly_calculation():

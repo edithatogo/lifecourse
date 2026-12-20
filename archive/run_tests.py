@@ -1,3 +1,7 @@
+r"""Historical unittest runner retained for reference.
+
+The original source below is inert. Use pytest for the maintained test suite.
+
 import os
 import sys
 import unittest
@@ -32,3 +36,11 @@ if __name__ == "__main__":
     # Exit with a non-zero status code if any tests failed
     if not result.wasSuccessful():
         sys.exit(1)
+
+"""
+
+if __name__ == "__main__":
+    raise SystemExit(
+        "This historical runner is retired. Run python -m pytest "
+        "from the repository root."
+    )

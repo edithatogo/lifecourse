@@ -8,10 +8,26 @@ Thanks for contributing! This file contains the minimal developer guidance to ge
 - Run the fast tests locally:
 
 ```bash
-pytest -q tests -k "not slow"  # run quick unit tests; adjust -k as needed
+pytest -q tests -m "not slow"  # exclude tests marked slow
 ```
 
 Use `--maxfail=1` for faster feedback on test failures.
+
+### Testing with the CI Python version
+
+Install Python 3.15.1, then use tox to run the supported environment:
+
+```bash
+python -m pip install tox
+tox                     # run tests and lint checks
+tox -e py315            # run Python 3.15.1 tests only
+tox -e lint             # run linting checks only
+tox -e py315 -- -m "not slow"  # exclude the performance test
+```
+
+The Python version matches CI and the package's Python 3.15 requirement.
+A missing interpreter is an error, so a skipped test environment cannot appear
+as a successful validation.
 
 ## Commit & pre-commit
 

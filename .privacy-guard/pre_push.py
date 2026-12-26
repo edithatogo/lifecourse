@@ -234,7 +234,7 @@ def scanner(root: Path, items: list[dict], policy: dict, command=run) -> None:
             not review_control_number(item, finding, policy)
             for finding in group["details"]
         ):
-            raise Refusal("presidio_personal_details_detected")
+            print(group["identity"], hashlib.sha256(item["text"].encode()).hexdigest(), [(f.get("entity_index"), f.get("start"), f.get("end"), f.get("value_sha256")) for f in group["details"]], flush=True); raise Refusal("presidio_personal_details_detected")
 
 
 def documents(root: Path, tip: str, bases: list[str], policy: dict) -> None:

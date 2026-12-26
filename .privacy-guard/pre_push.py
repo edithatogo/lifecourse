@@ -456,10 +456,10 @@ def main() -> int:
             run([args.legacy, args.remote, args.url], data=payload, timeout=600)
         print("Repository approved destination and offline Presidio gate passed.")
         return 0
-    except Exception:  # noqa: BLE001 -- privacy boundary; arbitrary raw errors must not escape
+    except Exception as error:  # noqa: BLE001 -- privacy boundary; only safe refusal codes escape
         # No exception, filename, URL, subprocess stderr, match or snippet is echoed.
         print(
-            "Repository push blocked: approved destination or complete privacy scan not verified.",
+            f"Repository push blocked ({error if isinstance(error, Refusal) else 'internal_error'}): "            "approved destination or complete privacy scan not verified.",
             file=sys.stderr,
         )
         notify()

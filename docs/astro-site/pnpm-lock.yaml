@@ -1056,7 +1056,7 @@ packages:
       astro: ^4.0.0-beta || ^5.0.0-beta || ^3.3.0 || ^6.0.0-beta || ^7.0.0
 
   astro-polyglot@https://codeload.github.com/edithatogo/astro-polyglot/tar.gz/a7f5d2b84ee055f85c6fa8e2b54688c1cd002d07#path:/packages/astro-polyglot:
-    resolution: {gitHosted: true, integrity: sha512-oburOAQ5mSnz8TShgSPxpgpIHVMDY2eiVYzGrT54mN4DwlUtPFvQpQT+kQ625L/hUsNJd2XZpW4WXh2aCGHZ9Q==, tarball: https://codeload.github.com/edithatogo/astro-polyglot/tar.gz/a7f5d2b84ee055f85c6fa8e2b54688c1cd002d07}
+    resolution: {gitHosted: true, path: /packages/astro-polyglot, integrity: sha512-oburOAQ5mSnz8TShgSPxpgpIHVMDY2eiVYzGrT54mN4DwlUtPFvQpQT+kQ625L/hUsNJd2XZpW4WXh2aCGHZ9Q==, tarball: https://codeload.github.com/edithatogo/astro-polyglot/tar.gz/a7f5d2b84ee055f85c6fa8e2b54688c1cd002d07}
     version: 0.1.0
     engines: {node: '>=22.12.0'}
     peerDependencies:

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Repository contributors.
 # SPDX-License-Identifier: Apache-2.0
-"""Gate outgoing changes; diagnostics contain no raw data."""
+# Gate outgoing changes.
 
 from __future__ import annotations
 

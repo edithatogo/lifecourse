@@ -234,7 +234,9 @@ def scanner(root: Path, items: list[dict], policy: dict, command=run) -> None:
             not review_control_number(item, finding, policy)
             for finding in group["details"]
         ):
-            raise Refusal("presidio_personal_details_detected[" + ",".join(f"{d['entity_index']}:{d['start']}-{d['end']}:{group['identity']}:{d['value_sha256']}" for d in group["details"][:20] if not review_control_number(item, d, policy)) + "]")  # entity index, span and hashes only; never the matched value
+            raise Refusal("presidio_personal_details_detected[" 
+                          + ",".join(f"{d['entity_index']}:{d['start']}-{d['end']}:{group['identity']}:{d['value_sha256']}" for d in group["details"][:20
+                                     ] if not review_control_number(item, d, policy)) + "]")  # entity index, span and hashes only; never the matched value
 
 
 def documents(root: Path, tip: str, bases: list[str], policy: dict) -> None:

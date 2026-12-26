@@ -15,7 +15,7 @@
     "starlight-versions": "latest",
     "starlight-llms-txt": "latest",
     "@astrojs/sitemap": "latest",
-    "sharp": "0.34.5",
+    "sharp": "0.35.5",
     "astro-polyglot": "github:edithatogo/astro-polyglot#a7f5d2b84ee055f85c6fa8e2b54688c1cd002d07&path:/packages/astro-polyglot"
   }
 }

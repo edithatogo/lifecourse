@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Repository contributors.
 # SPDX-License-Identifier: Apache-2.0
-"""Pre-transfer private-destination and Presidio gate; diagnostics contain no raw data."""
+"""Gate outgoing changes; diagnostics contain no raw data."""
 
 from __future__ import annotations
 

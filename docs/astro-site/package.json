@@ -1,6 +1,7 @@
 {
   "name": "lifecourse-docs",
   "private": true,
+  "packageManager": "pnpm@10.34.10",
   "type": "module",
   "scripts": {
     "dev": "astro dev",
@@ -14,6 +15,7 @@
     "starlight-versions": "latest",
     "starlight-llms-txt": "latest",
     "@astrojs/sitemap": "latest",
-    "starlight-polyglot": "file:/Users/doughnut/GitHub/starlight-polyglot/packages/starlight-polyglot"
+    "sharp": "0.34.5",
+    "astro-polyglot": "github:edithatogo/astro-polyglot#a7f5d2b84ee055f85c6fa8e2b54688c1cd002d07&path:/packages/astro-polyglot"
   }
 }

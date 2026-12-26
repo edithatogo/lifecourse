@@ -204,6 +204,11 @@ deterministic_summary.csv
 .venv
 docs/astro-site/node_modules/
 docs/astro-site/dist/
+docs/astro-site/.astro/
+docs/astro-site/src/content/docs/api/python/
+docs/astro-site/src/content/docs/latest/
+docs/astro-site/src/content/versions/latest.json
+docs/astro-site/src/assets/latest/
 docs/astro-site/src/content/docs/llms.txt
 docs/astro-site/src/content/docs/llms-full.txt
 package-lock.json

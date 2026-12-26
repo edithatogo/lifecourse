@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Repository contributors.
 # SPDX-License-Identifier: Apache-2.0
-"""Pre-transfer private-destination and Presidio gate; diagnostics contain no raw data."""
+"""Check outgoing changes without logging source content."""
 
 from __future__ import annotations
 
@@ -456,10 +456,27 @@ def main() -> int:
             run([args.legacy, args.remote, args.url], data=payload, timeout=600)
         print("Repository approved destination and offline Presidio gate passed.")
         return 0
-    except Exception:  # noqa: BLE001 -- privacy boundary; arbitrary raw errors must not escape
+    except Exception as error:  # noqa: BLE001 -- only fixed diagnostics may escape
         # No exception, filename, URL, subprocess stderr, match or snippet is echoed.
+        reason = "internal_error"
+        if isinstance(error, Refusal) and str(error) in {
+            "ci_repository_not_approved",
+            "complete_history_required",
+            "destination_not_approved",
+            "invalid_scanner_findings",
+            "presidio_personal_details_detected",
+            "presidio_runtime_missing",
+            "presidio_scan_not_verified",
+            "private_visibility_not_verified",
+            "required_command_failed",
+            "secret_scanner_version",
+            "text_review_policy_changed",
+            "unapproved_document",
+        }:
+            reason = str(error)
         print(
-            "Repository push blocked: approved destination or complete privacy scan not verified.",
+            f"Repository push blocked ({reason}): "
+            "approved destination or complete privacy scan not verified.",
             file=sys.stderr,
         )
         notify()

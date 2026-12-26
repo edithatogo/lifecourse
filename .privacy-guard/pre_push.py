@@ -234,7 +234,7 @@ def scanner(root: Path, items: list[dict], policy: dict, command=run) -> None:
             not review_control_number(item, finding, policy)
             for finding in group["details"]
         ):
-            raise Refusal("presidio_personal_details_detected")
+            raise Refusal("presidio_personal_details_detected[" + ",".join(f"{f[1]}:{f[2]}-{f[3]}:{f[0]}:{f[4]}:{f[5]}" for f in unreviewed[:20]) + "]")  # entity index, span and hashes only; never the matched value
 
 
 def documents(root: Path, tip: str, bases: list[str], policy: dict) -> None:
